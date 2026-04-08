@@ -1,0 +1,12 @@
+{
+  "name": "frontend",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Static HTML/CSS/JS frontend",
+  "scripts": {
+    "dev": "npx live-server"
+  },
+  "dependencies": {
+    "live-server": "^1.2.2"
+  }
+}

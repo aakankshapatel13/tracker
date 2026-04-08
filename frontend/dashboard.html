@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+    <link href="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@6.1.8/index.global.min.js"></script>
+</head>
+<body>
+    <div class="ambient-bg" aria-hidden="true">
+        <svg class="ambient-bg__blob ambient-bg__blob--1" viewBox="0 0 500 420" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+            <path fill="#FDF2F2" fill-opacity="0.55" d="M248 32c94-8 182 48 210 134 28 86-12 186-92 238-80 52-190 48-268-10-78-58-116-164-88-258 28-94 116-148 238-104z" />
+        </svg>
+        <svg class="ambient-bg__blob ambient-bg__blob--2" viewBox="0 0 480 400" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+            <path fill="#F0FDF4" fill-opacity="0.5" d="M236 24c72-36 168-4 216 76s40 184-32 252-176 84-260 40C106 348 38 236 60 132S164-12 236 24z" />
+        </svg>
+        <svg class="ambient-bg__doodle" viewBox="0 0 1200 140" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+            <path fill="none" stroke="#F5D0DB" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.5" d="M40 96 Q200 28 360 80t320-24 300 48 260-64" />
+            <path fill="none" stroke="#C8EBDD" stroke-width="2" stroke-linecap="round" stroke-opacity="0.45" d="M80 112 Q260 64 420 98q200 36 400 12t300 24" />
+        </svg>
+    </div>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">Track<span>er</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="dashboard.html" class="nav-item active" data-page="dashboard.html">
+                            <span class="icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="myshelf.html" class="nav-item" data-page="myshelf.html">
+                            <span class="icon">💄</span>
+                            <span>My Shelf</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="profile.html" class="nav-item" data-page="profile.html">
+                            <span class="icon">👤</span>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="settings.html" class="nav-item" data-page="settings.html">
+                            <span class="icon">⚙️</span>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <h1>Dashboard</h1>
+                    <p id="welcomeText">Loading your dashboard...</p>
+                </div>
+                <div class="header-right">
+                    <button id="logoutBtn" class="btn-logout">Logout</button>
+                </div>
+            </header>
+
+            <div class="dashboard-content container">
+                <div id="quoteBox" class="quote-box"></div>
+                <div class="streak-card activity-section card">
+                    <div class="streak-card-inner">
+                        <p class="streak-label" id="streakDisplay">
+                            <span class="streak-emoji" aria-hidden="true">🔥</span>
+                            <span class="streak-count" id="streakCount"></span>
+                            <span class="streak-suffix" id="streakSuffix">Day Streak</span>
+                        </p>
+                        <p class="streak-hint">
+                            When today&apos;s routine hits 100%, your streak grows—once per day. Come back tomorrow after completing again to keep it going.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="activity-section daily-routine-section card">
+                    <h2 class="daily-routine-title">Daily Routine</h2>
+                    <p class="daily-routine-lead">Check off steps as you go—your progress is saved on this device.</p>
+                    <div class="routine-progress" aria-live="polite">
+                        <p class="routine-progress-label" id="routineProgressText">Today's Progress: 0%</p>
+                        <div
+                            class="routine-progress-track"
+                            id="routineProgressTrack"
+                            role="progressbar"
+                            aria-valuemin="0"
+                            aria-valuemax="100"
+                            aria-valuenow="0"
+                            aria-labelledby="routineProgressText"
+                        >
+                            <div class="routine-progress-fill" id="routineProgressFill"></div>
+                        </div>
+                    </div>
+                    <div class="routine-grid">
+                        <div class="routine-column routine-column--morning">
+                            <h3 class="routine-heading">Morning (AM) <span class="routine-emoji" aria-hidden="true">☀️</span></h3>
+                            <div class="routine-add-row">
+                                <label class="routine-select-label visually-hidden" for="amSelect">Add to morning routine</label>
+                                <select id="amSelect" class="routine-select" autocomplete="off">
+                                    <option value="Cleanser">Cleanser</option>
+                                    <option value="Serum">Serum</option>
+                                    <option value="Sunscreen">Sunscreen</option>
+                                    <option value="Moisturizer">Moisturizer</option>
+                                </select>
+                                <button type="button" class="routine-add-btn" onclick="addToRoutine('am')">Add</button>
+                            </div>
+                            <ul id="amList" class="routine-checklist"></ul>
+                            <p class="routine-list-hint" id="amEmpty">No steps yet—add products above.</p>
+                        </div>
+                        <div class="routine-column routine-column--night">
+                            <h3 class="routine-heading">Night (PM) <span class="routine-emoji" aria-hidden="true">🌙</span></h3>
+                            <div class="routine-add-row">
+                                <label class="routine-select-label visually-hidden" for="pmSelect">Add to night routine</label>
+                                <select id="pmSelect" class="routine-select" autocomplete="off">
+                                    <option value="Cleanser">Cleanser</option>
+                                    <option value="Serum">Serum</option>
+                                    <option value="Sunscreen">Sunscreen</option>
+                                    <option value="Moisturizer">Moisturizer</option>
+                                </select>
+                                <button type="button" class="routine-add-btn" onclick="addToRoutine('pm')">Add</button>
+                            </div>
+                            <ul id="pmList" class="routine-checklist"></ul>
+                            <p class="routine-list-hint" id="pmEmpty">No steps yet—add products above.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="activity-section skincare-dashboard-section card">
+                    <h2 class="skincare-dashboard-heading">Your Skincare Dashboard</h2>
+                    <p class="skincare-dashboard-lead">
+                        See what’s nearing expiry so you can use favorites on time and keep your shelf fresh.
+                    </p>
+
+                    <div class="product-summary">
+                        <h3>🧴 Your Products</h3>
+                        <p id="totalProducts">0 products</p>
+                        <p id="expiringProducts">0 expiring soon</p>
+                    </div>
+
+                    <div class="expiry-alerts-panel">
+                        <h3 class="expiry-alerts-heading">Expiry alerts</h3>
+                        <p class="expiry-alerts-sub">Already expired, due today, or expiring within 30 days</p>
+                        <div id="expiryAlertsList" class="expiry-alerts-list" aria-live="polite"></div>
+                    </div>
+
+                    <div class="calendar-container">
+                        <h3>📅 Expiry Calendar</h3>
+                        <div id="calendar"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="dashboard.js"></script>
+</body>
+</html>
+

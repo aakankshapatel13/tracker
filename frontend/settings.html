@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="ambient-bg" aria-hidden="true">
+        <svg class="ambient-bg__blob ambient-bg__blob--1" viewBox="0 0 500 420" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+            <path fill="#FDF2F2" fill-opacity="0.55" d="M248 32c94-8 182 48 210 134 28 86-12 186-92 238-80 52-190 48-268-10-78-58-116-164-88-258 28-94 116-148 238-104z" />
+        </svg>
+        <svg class="ambient-bg__blob ambient-bg__blob--2" viewBox="0 0 480 400" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+            <path fill="#F0FDF4" fill-opacity="0.5" d="M236 24c72-36 168-4 216 76s40 184-32 252-176 84-260 40C106 348 38 236 60 132S164-12 236 24z" />
+        </svg>
+        <svg class="ambient-bg__doodle" viewBox="0 0 1200 140" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+            <path fill="none" stroke="#F5D0DB" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.5" d="M40 96 Q200 28 360 80t320-24 300 48 260-64" />
+            <path fill="none" stroke="#C8EBDD" stroke-width="2" stroke-linecap="round" stroke-opacity="0.45" d="M80 112 Q260 64 420 98q200 36 400 12t300 24" />
+        </svg>
+    </div>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">Track<span>er</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="dashboard.html" class="nav-item" data-page="dashboard.html">
+                            <span class="icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="myshelf.html" class="nav-item" data-page="myshelf.html">
+                            <span class="icon">💄</span>
+                            <span>My Shelf</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="profile.html" class="nav-item" data-page="profile.html">
+                            <span class="icon">👤</span>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="settings.html" class="nav-item active" data-page="settings.html">
+                            <span class="icon">⚙️</span>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <h1>Settings</h1>
+                    <p>Manage your account password</p>
+                </div>
+                <div class="header-right">
+                    <button id="logoutBtn" class="btn-logout">Logout</button>
+                </div>
+            </header>
+
+            <div class="dashboard-content container">
+                <div class="activity-section card">
+                    <h2>Change Password</h2>
+                    <form id="passwordForm" class="auth-form-inline">
+                        <div class="form-field">
+                            <label for="newPassword">New Password</label>
+                            <input type="password" id="newPassword" placeholder="Enter new password" required />
+                        </div>
+                        <div class="form-field">
+                            <label for="confirmPassword">Confirm Password</label>
+                            <input type="password" id="confirmPassword" placeholder="Confirm new password" required />
+                        </div>
+                        <button type="submit" class="btn-logout">Update Password</button>
+                    </form>
+                    <p id="settingsMessage" class="settings-message"></p>
+                </div>
+            </div>
+        </main>
+    </div>
+    <script src="app.js"></script>
+    <script src="settings.js"></script>
+</body>
+</html>
+

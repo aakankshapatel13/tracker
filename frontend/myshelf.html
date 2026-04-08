@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Shelf - Tracker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+    <div class="ambient-bg" aria-hidden="true">
+        <svg class="ambient-bg__blob ambient-bg__blob--1" viewBox="0 0 500 420" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+            <path fill="#FDF2F2" fill-opacity="0.55" d="M248 32c94-8 182 48 210 134 28 86-12 186-92 238-80 52-190 48-268-10-78-58-116-164-88-258 28-94 116-148 238-104z" />
+        </svg>
+        <svg class="ambient-bg__blob ambient-bg__blob--2" viewBox="0 0 480 400" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+            <path fill="#F0FDF4" fill-opacity="0.5" d="M236 24c72-36 168-4 216 76s40 184-32 252-176 84-260 40C106 348 38 236 60 132S164-12 236 24z" />
+        </svg>
+        <svg class="ambient-bg__doodle" viewBox="0 0 1200 140" xmlns="http://www.w3.org/2000/svg" focusable="false" aria-hidden="true">
+            <path fill="none" stroke="#F5D0DB" stroke-width="2.5" stroke-linecap="round" stroke-opacity="0.5" d="M40 96 Q200 28 360 80t320-24 300 48 260-64" />
+            <path fill="none" stroke="#C8EBDD" stroke-width="2" stroke-linecap="round" stroke-opacity="0.45" d="M80 112 Q260 64 420 98q200 36 400 12t300 24" />
+        </svg>
+    </div>
+    <div class="dashboard-container">
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <h2 class="logo">Track<span>er</span></h2>
+            </div>
+            <nav class="sidebar-nav">
+                <ul>
+                    <li>
+                        <a href="dashboard.html" class="nav-item" data-page="dashboard.html">
+                            <span class="icon">📊</span>
+                            <span>Dashboard</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="myshelf.html" class="nav-item active" data-page="myshelf.html">
+                            <span class="icon">💄</span>
+                            <span>My Shelf</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="profile.html" class="nav-item" data-page="profile.html">
+                            <span class="icon">👤</span>
+                            <span>Profile</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="settings.html" class="nav-item" data-page="settings.html">
+                            <span class="icon">⚙️</span>
+                            <span>Settings</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="dashboard-header">
+                <div class="header-left">
+                    <h1>My Shelf</h1>
+                    <p>Track opened products and PAO</p>
+                </div>
+                <div class="header-right">
+                    <button id="logoutBtn" class="btn-logout">Logout</button>
+                </div>
+            </header>
+
+            <div class="dashboard-content container">
+                <div class="activity-section card">
+                    <h2>Add a product</h2>
+                    <form id="addProductForm" class="auth-form-inline">
+                        <div class="form-field">
+                            <label for="productName">Name</label>
+                            <input type="text" id="productName" name="name" required placeholder="e.g. Vitamin C serum">
+                        </div>
+                        <div class="form-field">
+                            <label for="productCategory">Category</label>
+                            <input type="text" id="productCategory" name="category" placeholder="Serum, cream…">
+                        </div>
+                        <div class="form-field">
+                            <label for="openedDate">Opened date</label>
+                            <input type="date" id="openedDate" name="openedDate" required>
+                        </div>
+                        <div class="form-field">
+                            <label for="pao">PAO (months)</label>
+                            <input type="number" id="pao" name="pao" min="1" required placeholder="12">
+                        </div>
+                        <button type="submit" class="action-btn">
+                            <span class="action-icon">➕</span>
+                            <span>Add to shelf</span>
+                        </button>
+                    </form>
+                </div>
+
+                <div class="activity-section card">
+                    <h2>Your products</h2>
+                    <div id="productGrid" class="stats-grid product-grid-wrap"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+(function () {
+  var TOKEN_KEY = "auth_token";
+  var API_URL = "http://localhost:5000/api/products";
+
+  function getToken() {
+    return localStorage.getItem(TOKEN_KEY);
+  }
+
+  function authHeaders() {
+    var t = getToken();
+    var h = { "Content-Type": "application/json" };
+    if (t) h.Authorization = "Bearer " + t;
+    return h;
+  }
+
+  function authHeadersDelete() {
+    var t = getToken();
+    var h = {};
+    if (t) h.Authorization = "Bearer " + t;
+    return h;
+  }
+
+  function deleteProduct(id) {
+    var url = API_URL + "/" + encodeURIComponent(id);
+    fetch(url, { method: "DELETE", headers: authHeadersDelete() })
+      .then(function (res) {
+        if (!res.ok) return res.text().then(function (t) { throw new Error(t || res.statusText); });
+        return res.json();
+      })
+      .then(function () {
+        loadProducts();
+      })
+      .catch(function (err) {
+        console.error(err);
+      });
+  }
+
+  function addPaoMonths(openedDate, paoMonths) {
+    var d = new Date(openedDate);
+    var n = Number(paoMonths);
+    if (isNaN(d.getTime()) || isNaN(n)) return null;
+    var copy = new Date(d.getTime());
+    copy.setMonth(copy.getMonth() + n);
+    return copy;
+  }
+
+  function getExpiryStatus(openedDate, paoMonths) {
+    var expiry = addPaoMonths(openedDate, paoMonths);
+    if (!expiry) return "—";
+    var today = new Date();
+    today.setHours(0, 0, 0, 0);
+    var exp = new Date(expiry.getTime());
+    exp.setHours(0, 0, 0, 0);
+    var diffDays = Math.round((exp - today) / (1000 * 60 * 60 * 24));
+    if (diffDays < 0) return "Expired";
+    if (diffDays <= 30) return "Expiring Soon";
+    return "Fresh";
+  }
+
+  function statusBadgeClass(status) {
+    if (status === "Fresh") return "product-card-status--fresh";
+    if (status === "Expiring Soon") return "product-card-status--expiring";
+    if (status === "Expired") return "product-card-status--expired";
+    return "product-card-status--neutral";
+  }
+
+  function escapeHtml(s) {
+    if (s == null) return "";
+    var d = document.createElement("div");
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function renderProducts(products) {
+    var grid = document.getElementById("productGrid");
+    grid.innerHTML = "";
+    if (!Array.isArray(products) || products.length === 0) {
+      var empty = document.createElement("p");
+      empty.className = "product-grid-empty";
+      empty.textContent = "No products yet. Add one above.";
+      grid.appendChild(empty);
+      return;
+    }
+    products.forEach(function (product) {
+      var status = getExpiryStatus(product.openedDate, product.pao);
+      var rawId = product._id;
+      var id = rawId != null ? String(rawId) : "";
+      var badgeClass = statusBadgeClass(status);
+      var card = document.createElement("div");
+      card.className = "stat-card product-card";
+      card.innerHTML =
+        '<button type="button" class="product-card-delete" aria-label="Delete product" title="Delete">❌</button>' +
+        '<div class="product-card-inner">' +
+        '<div class="product-card-top"><span class="product-card-emoji" aria-hidden="true">🧴</span></div>' +
+        '<h3 class="product-card-title">' + escapeHtml(product.name) + "</h3>" +
+        '<p class="product-card-category">' + escapeHtml(product.category || "—") + "</p>" +
+        '<span class="product-card-status ' + badgeClass + '">' + escapeHtml(status) + "</span>" +
+        "</div>";
+      var delBtn = card.querySelector(".product-card-delete");
+      delBtn.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        if (id) deleteProduct(id);
+      });
+      grid.appendChild(card);
+    });
+  }
+
+  function loadProducts() {
+    fetch(API_URL, { headers: authHeaders() })
+      .then(function (res) {
+        if (!res.ok) return res.text().then(function (t) { throw new Error(t || res.statusText); });
+        return res.json();
+      })
+      .then(function (data) {
+        renderProducts(data);
+      })
+      .catch(function (err) {
+        console.error(err);
+      });
+  }
+
+  document.getElementById("addProductForm").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var name = document.getElementById("productName").value.trim();
+    var category = document.getElementById("productCategory").value.trim();
+    var openedDate = document.getElementById("openedDate").value;
+    var pao = Number(document.getElementById("pao").value, 10);
+    fetch(API_URL, {
+      method: "POST",
+      headers: authHeaders(),
+      body: JSON.stringify({ name: name, category: category, openedDate: openedDate, pao: pao }),
+    })
+      .then(function (res) {
+        if (!res.ok) return res.text().then(function (t) { throw new Error(t || res.statusText); });
+        return res.json();
+      })
+      .then(function () {
+        e.target.reset();
+        loadProducts();
+      })
+      .catch(function (err) {
+        console.error(err);
+      });
+  });
+
+  document.addEventListener("DOMContentLoaded", function () {
+    if (!window.App || !window.App.ensureAuth()) return;
+    window.App.bindSidebarNav();
+    window.App.markActivePage();
+    window.App.bindLogoutButtons();
+    loadProducts();
+  });
+})();
+    </script>
+</body>
+</html>
